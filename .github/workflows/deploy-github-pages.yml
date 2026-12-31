@@ -25,7 +25,7 @@ jobs:
 
       # path:. because Nix's git fetcher rejects SHA-256 repositories
       - name: Build site
-        run: nix develop path:. -c cook build web _site --base-path recettes --base-url /cookbook/ --lang fr-FR --repo-url "https://github.com/${{ github.repository }}"
+        run: nix develop path:. -c cook build web _site --base-path recettes --base-url / --lang fr-FR --repo-url "https://github.com/${{ github.repository }}"
 
       - uses: actions/upload-pages-artifact@v5
         with:
