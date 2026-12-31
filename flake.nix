@@ -23,9 +23,30 @@
       apps = forAllSystems (pkgs: {
         default = {
           type = "app";
-          program = "${pkgs.writeShellScript "cook-server" ''
-            exec ${pkgs.lib.getExe pkgs.cook-cli} server "$@" recettes
-          ''}";
+          program = pkgs.lib.getExe (
+            pkgs.writeShellApplication {
+              name = "cookbook-serve";
+              runtimeInputs = [
+                pkgs.cook-cli
+                pkgs.live-server
+                pkgs.nodejs
+                pkgs.watchexec
+              ];
+              text = ''
+                out=$(mktemp -d)
+                pids=()
+                trap 'kill "''${pids[@]}" 2>/dev/null || true; rm -rf "$out"' EXIT
+                ln -s /dev/null "$out/sw.js"
+                build=(node pkgs/cookbook/build.mjs recettes "$out")
+                "''${build[@]}"
+                watchexec --postpone --on-busy-update queue -w recettes -w pkgs/cookbook -- "''${build[@]}" &
+                pids+=($!)
+                live-server --hard --host 127.0.0.1 --port 9080 "$@" "$out" &
+                pids+=($!)
+                wait -n
+              '';
+            }
+          );
         };
       });
     };
