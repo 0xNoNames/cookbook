@@ -1,0 +1,62 @@
+import assert from "node:assert/strict";
+import { mkdtempSync, rmSync, writeFileSync } from "node:fs";
+import { tmpdir } from "node:os";
+import { join } from "node:path";
+import { test } from "node:test";
+import { readRecipe, recipePage, toMinutes } from "./build.mjs";
+import { formatAll, merge } from "./static/quantity.js";
+
+test("parses, merges and scales a recipe", (t) => {
+  const dir = mkdtempSync(join(tmpdir(), "cookbook-"));
+  t.after(() => rmSync(dir, { recursive: true }));
+  writeFileSync(join(dir, "a.cook"), `---
+title: <b>Test</b>
+servings: 2
+source: javascript:alert(1)
+prep time: 10 minutes
+cook time: 1h30
+tags: [Soupe, épicé]
+diet: végétarien, sans gluten
+---
+Mix @farine{600%g}, @eau{=40%cl}, @ail{2-3%gousses}, @sel{} and @lait{1 1/2%c. à soupe} for ~{1-2%min}, ~repos{1 1/2%h} and ~{une nuit}.
+
+= Finish
+
+Add @Farine{0.2%kg}, @sel{un peu} and @beurre{1}.
+`);
+  const recipe = readRecipe(dir, "a.cook");
+  const amounts = (factor) =>
+    Object.fromEntries(merge(recipe.ingredients).map((i) => [i.name, formatAll(i.quantities, factor)]));
+
+  assert.equal(recipe.base, 2);
+  assert.deepEqual(amounts(1), {
+    ail: "2-3 gousses", beurre: "1", eau: "400 ml", farine: "800 g", lait: "1,5 c. à soupe", sel: "un peu",
+  });
+  assert.deepEqual(amounts(2), {
+    ail: "4-6 gousses", beurre: "2", eau: "400 ml", farine: "1,6 kg", lait: "3 c. à soupe", sel: "un peu",
+  });
+
+  const html = recipePage(recipe);
+  assert.ok(!html.includes("<b>Test"));
+  assert.ok(html.includes('<h3>Finish</h3><ol class="steps" start="2">'));
+  assert.ok(!html.includes("javascript:"));
+  assert.ok(html.includes('<b class="timer" data-seconds="60" data-name="">1-2 min</b>'));
+  assert.ok(html.includes('<b class="timer" data-seconds="5400" data-name="repos">1,5 h</b>'));
+  assert.ok(html.includes('<b class="timer">une nuit</b>'));
+
+  assert.equal(recipe.minutes, 100);
+  assert.deepEqual(recipe.tags, ["soupe", "épicé"]);
+  assert.deepEqual(recipe.diet, ["végétarien", "sans gluten"]);
+  const data = JSON.parse(/<script type="application\/ld\+json">(.*?)<\/script>/.exec(html)[1]);
+  assert.equal(data.name, "<b>Test</b>");
+  assert.equal(data.totalTime, "PT100M");
+  assert.ok(data.recipeIngredient.includes("800 g farine"));
+  assert.equal(data.recipeInstructions[1].name, "Finish");
+  assert.equal(data.recipeInstructions[1].text, "Add Farine, sel and beurre.");
+});
+
+test("reads durations", () => {
+  const cases = { "25 minutes": 25, "45 min": 45, "1 heure 30": 90, "1h30": 90, "2 heures": 120, "1 h 5 min": 65, 20: 20 };
+  for (const [text, minutes] of Object.entries(cases)) assert.equal(toMinutes(text), minutes, text);
+  for (const text of [undefined, "", "2 jours", "une nuit"]) assert.equal(toMinutes(text), undefined);
+});

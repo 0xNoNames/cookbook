@@ -13,8 +13,12 @@
         default = pkgs.mkShell {
           packages = [
             pkgs.cook-cli
+            pkgs.nodejs
           ];
         };
+      });
+      packages = forAllSystems (pkgs: {
+        default = pkgs.callPackage ./pkgs/cookbook/package.nix { };
       });
       apps = forAllSystems (pkgs: {
         default = {
