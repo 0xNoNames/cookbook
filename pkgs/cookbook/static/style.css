@@ -52,6 +52,9 @@ select { background: var(--bg); }
 .search, #chosen, article > p { max-width: 42rem; }
 #cook, #next { background: var(--text); color: var(--bg); border-color: var(--text); }
 
+#groups h2 { margin-top: 2rem; font-size: 1.5rem; }
+/* Only between visible categories: the search hides the others. */
+#groups section:not([hidden]) ~ section { margin-top: 3rem; border-top: 1px solid var(--line); }
 .cards { display: grid; grid-template-columns: repeat(auto-fill, minmax(14rem, 1fr)); gap: 2rem 1.5rem; }
 .cards a { text-decoration: none; }
 .cards a:hover { text-decoration: underline; }
