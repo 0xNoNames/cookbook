@@ -249,35 +249,30 @@ export function suggestions(recipes) {
 
 function indexPage(recipes) {
   const folder = (r) => dirname(r.path).replace(/^\.$/, "");
-  const groups = Object.groupBy(recipes, folder);
+  // Recipes without a folder go last.
+  const groups = Object.entries(Object.groupBy(recipes, folder))
+    .sort(([a], [b]) => !a - !b || a.localeCompare(b, "fr"));
   const card = (r) => {
     const text = [r.title, r.meta.cuisine, folder(r), ...r.tags, ...r.diet, ...r.ingredients.map((i) => i.name)];
-    return `<li data-search="${esc(text.filter(Boolean).join(" "))}" data-folder="${esc(folder(r))}" data-cuisine="${esc(r.meta.cuisine ?? "")}" data-minutes="${r.minutes ?? ""}" data-tags="${esc(JSON.stringify(r.tags))}" data-diet="${esc(JSON.stringify(r.diet))}"><a href="${esc(encodeURI(r.path))}">${image(r, "", "", ' loading="lazy"')}${esc(r.title)}</a></li>`;
+    return `<li data-search="${esc(text.filter(Boolean).join(" "))}" data-minutes="${r.minutes ?? ""}" data-diet="${esc(JSON.stringify(r.diet))}"><a href="${esc(encodeURI(r.path))}">${image(r, "", "", ' loading="lazy"')}${esc(r.title)}</a></li>`;
   };
   // A filter no recipe can match is left out.
-  const filter = (key, label, options) =>
-    options.length
-      ? `<label>${label} <select data-filter="${key}"><option value="">Tous</option>${options.map(([value, text]) => `<option value="${esc(value)}">${esc(text)}</option>`).join("")}</select></label>`
-      : "";
-  const values = (key) =>
-    [...new Set(recipes.flatMap((r) => r[key]))].sort((a, b) => a.localeCompare(b, "fr")).map((v) => [v, v]);
   const times = recipes.some((r) => r.minutes)
-    ? [[15, "15 min max"], [30, "30 min max"], [45, "45 min max"], [60, "1 h max"]]
+    ? [["", "Tous"], [5, "<5mn"], [30, "<30mn"], [60, "<1h"]]
     : [];
+  const diets = [...new Set(recipes.flatMap((r) => r.diet))].sort((a, b) => a.localeCompare(b, "fr"));
   return page("Recettes", "", `<h1>Recettes</h1>
 <div class="search">
 <input id="search" type="search" role="combobox" aria-autocomplete="list" aria-controls="suggestions" aria-expanded="false" autocomplete="off" placeholder="Rechercher une recette ou un ingrédient" aria-label="Rechercher une recette ou un ingrédient">
 <ul id="suggestions" role="listbox" aria-label="Suggestions" hidden>${suggestions(recipes).map((s, i) => `<li id="suggestion-${i}" role="option" aria-selected="false">${esc(s)}</li>`).join("")}</ul>
 </div>
 <div class="controls">
-<label>Trier par <select id="sort"><option value="folder">Catégorie</option><option value="cuisine">Cuisine</option></select></label>
-${filter("minutes", "Temps total", times)}
-${filter("tags", "Tag", values("tags"))}
-${filter("diet", "Régime", values("diet"))}
+${times.length ? `<fieldset><legend>Temps total</legend>${times.map(([value, text]) => `<label><input type="radio" name="minutes" value="${value}"${value ? "" : " checked"}>${esc(text)}</label>`).join("")}</fieldset>` : ""}
+${diets.length ? `<label>Régime <select id="diet"><option value="">Tous</option>${diets.map((d) => `<option>${esc(d)}</option>`).join("")}</select></label>` : ""}
 </div>
 <p id="none" role="status"></p>
 <div id="groups">
-${Object.entries(groups).map(([dir, group]) => `<section><h2>${esc(dir || "Autres")}</h2>
+${groups.map(([dir, group]) => `<section><h2>${esc(dir || "Autres")}</h2>
 <ul class="cards">${group.map(card).join("\n")}</ul></section>`).join("\n")}
 </div>
 <script type="module" src="static/search.js"></script>`,

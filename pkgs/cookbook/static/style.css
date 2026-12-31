@@ -35,6 +35,14 @@ button:disabled { opacity: .35; cursor: default; }
 .selected { color: var(--muted); background: var(--line); }
 input[type="number"] { width: 4.5rem; }
 input[type="checkbox"] { width: 1.1rem; height: 1.1rem; flex: none; accent-color: var(--text); }
+fieldset { display: flex; flex-wrap: wrap; align-items: center; gap: .35rem; margin: 0; padding: 0; border: 0; font-size: .85rem; }
+/* Floating puts the legend on the same line as the options. */
+legend { float: left; margin-right: .4rem; padding: 0; }
+fieldset label { position: relative; padding: .1rem .55rem; border-radius: .25rem; }
+fieldset label:has(:checked) { background: var(--text); color: var(--bg); }
+/* The radio covers its label, so it draws the border and the focus ring. */
+input[type="radio"] { appearance: none; position: absolute; inset: 0; width: 100%; height: 100%; margin: 0; cursor: pointer; }
+input[type="radio"]:hover { border-color: var(--text); }
 .search { position: relative; margin-bottom: .75rem; }
 #search { width: 100%; }
 #suggestions { position: absolute; z-index: 1; inset: calc(100% + .25rem) 0 auto; max-height: 16rem; overflow-y: auto; border: 1px solid var(--line); border-radius: .25rem; background: var(--bg); }

@@ -1,44 +1,22 @@
 import { matches } from "./match.js";
 
 const input = document.querySelector("#search");
-const sort = document.querySelector("#sort");
-const filters = [...document.querySelectorAll("[data-filter]")];
+const diet = document.querySelector("#diet");
 const cards = [...document.querySelectorAll("[data-search]")];
 const none = document.querySelector("#none");
 const suggestions = document.querySelector("#suggestions");
 const options = [...suggestions.children];
 let active;
 
-function group() {
-  const groups = [...Map.groupBy(cards, (card) => card.dataset[sort.value])];
-  // Recipes without a value go last.
-  groups.sort(([a], [b]) => !a - !b || a.localeCompare(b, "fr"));
-  document.querySelector("#groups").replaceChildren(
-    ...groups.map(([name, members]) => {
-      const section = document.createElement("section");
-      const heading = document.createElement("h2");
-      const list = document.createElement("ul");
-      heading.textContent = name || "Autres";
-      list.className = "cards";
-      list.append(...members);
-      section.append(heading, list);
-      return section;
-    }),
-  );
-  filter();
-}
-
-function passes(card, { value, dataset: { filter } }) {
-  if (!value) return true;
-  // An unknown time never passes.
-  if (filter === "minutes") return card.dataset.minutes !== "" && Number(card.dataset.minutes) <= Number(value);
-  return JSON.parse(card.dataset[filter]).includes(value);
-}
-
 function filter() {
+  const max = document.querySelector("[name=minutes]:checked")?.value;
   for (const card of cards) {
+    const { search, minutes, diet: diets } = card.dataset;
+    // An unknown time never passes.
     card.hidden =
-      !matches(card.dataset.search, input.value) || !filters.every((select) => passes(card, select));
+      !matches(search, input.value) ||
+      (max && (!minutes || Number(minutes) >= Number(max))) ||
+      (diet?.value && !JSON.parse(diets).includes(diet.value));
   }
   for (const section of document.querySelectorAll("section")) {
     section.hidden = !section.querySelector("[data-search]:not([hidden])");
@@ -99,6 +77,5 @@ suggestions.addEventListener("click", (event) => {
   const option = event.target.closest("[role=option]");
   if (option) choose(option);
 });
-sort.addEventListener("change", group);
-for (const select of filters) select.addEventListener("change", filter);
-window.addEventListener("pageshow", group);
+document.querySelector(".controls").addEventListener("change", filter);
+window.addEventListener("pageshow", filter);
