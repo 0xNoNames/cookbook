@@ -59,12 +59,19 @@ function show(index) {
 const back = () => current > 0 && show(current - 1);
 const forward = () => current < steps.length - 1 && show(current + 1);
 
+// A locked phone suspends the page, so a running timer would not ring.
+const needsScreen = () => dialog.open || timers.children.length > 0;
+
 async function keepAwake() {
-  if (!dialog.open || document.hidden) return;
+  if (!needsScreen() || document.hidden || wakeLock?.released === false) return;
   // Unsupported or refused (low battery): cooking mode still works.
   const lock = await navigator.wakeLock?.request("screen").catch(() => {});
-  if (dialog.open) wakeLock = lock;
+  if (needsScreen()) wakeLock = lock;
   else lock?.release();
+}
+
+function allowSleep() {
+  if (!needsScreen()) wakeLock?.release();
 }
 
 const start = document.querySelector("#cook");
@@ -96,7 +103,9 @@ document.addEventListener("keydown", (event) => {
 dialog.addEventListener("close", () => {
   // Timers keep running, so they stay visible on the page.
   dialog.after(timers);
-  wakeLock?.release();
+  allowSleep();
 });
+// Runs after the timer's own stop button has removed it.
+timers.addEventListener("click", allowSleep);
 // The browser drops the lock whenever the page is hidden.
 document.addEventListener("visibilitychange", keepAwake);

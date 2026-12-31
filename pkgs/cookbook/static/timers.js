@@ -9,12 +9,17 @@ function format(seconds) {
 }
 
 function beep() {
+  navigator.vibrate?.(250);
+  // Phones suspend the sound when the page is hidden. The next beep is heard once it resumes.
+  if (audio.state !== "running") {
+    audio.resume().catch(() => {});
+    return;
+  }
   const tone = audio.createOscillator();
   tone.frequency.value = 880;
   tone.connect(audio.destination);
   tone.start();
   tone.stop(audio.currentTime + 0.25);
-  navigator.vibrate?.(250);
 }
 
 function stop(key) {
@@ -28,6 +33,8 @@ export const stopTimers = () => [...running.keys()].forEach(stop);
 
 export function startTimer(key, label, seconds) {
   if (running.has(key)) return;
+  // Otherwise the iPhone silent switch mutes the alarm.
+  if (navigator.audioSession) navigator.audioSession.type = "playback";
   // Browsers only allow sound from a context opened by a click.
   audio ??= new AudioContext();
   audio.resume();
