@@ -60,7 +60,7 @@ select { background: var(--bg); }
 article > img { aspect-ratio: 16 / 9; max-height: 24rem; }
 .meta { display: flex; flex-wrap: wrap; gap: 0 1.5rem; margin: 1rem 0 2rem; color: var(--muted); font-size: .9rem; }
 .controls { display: flex; flex-wrap: wrap; gap: .75rem; align-items: center; }
-.ingredients li { display: flex; justify-content: space-between; gap: 1rem; padding: .5rem 0; border-bottom: 1px solid var(--line); }
+.ingredients li, ul.cookware li { display: flex; justify-content: space-between; gap: 1rem; padding: .5rem 0; border-bottom: 1px solid var(--line); }
 .ingredients [data-q] { white-space: nowrap; }
 .steps li { position: relative; padding: 1.5rem 0 1.5rem 3.5rem; border-top: 1px solid var(--line); font-size: 1.1rem; }
 .steps li::before { content: counter(list-item); position: absolute; left: 0; top: 1.3rem; color: var(--muted); font-size: 1.5rem; line-height: 1.4; }

@@ -219,7 +219,7 @@ ${meta.description ? `<p>${esc(meta.description)}</p>` : ""}
 <h2>Ingrédients</h2>
 <ul class="ingredients">${merge(recipe.ingredients).map((i) =>
     `<li data-name="${esc(i.name.toLowerCase())}"><span>${esc(i.name)}${i.note ? ` <small>${esc(i.note)}</small>` : ""}</span>${i.quantities.length ? ` ${quantitySpan(i.quantities)}` : ""}</li>`).join("\n")}</ul>
-${cookware.length ? `<h2>Ustensiles</h2>\n<p class="cookware">${esc(cookware.join(", "))}</p>` : ""}
+${cookware.length ? `<h2>Ustensiles</h2>\n<ul class="cookware">${cookware.map((name) => `<li>${esc(name)}</li>`).join("\n")}</ul>` : ""}
 </aside>
 <div>
 <h2>Préparation</h2>
@@ -249,9 +249,9 @@ export function suggestions(recipes) {
 
 function indexPage(recipes) {
   const folder = (r) => dirname(r.path).replace(/^\.$/, "");
-  // Recipes without a folder go last.
+  // Drinks go after the food, and recipes without a folder go last.
   const groups = Object.entries(Object.groupBy(recipes, folder))
-    .sort(([a], [b]) => !a - !b || a.localeCompare(b, "fr"));
+    .sort(([a], [b]) => !a - !b || (a === "boissons") - (b === "boissons") || a.localeCompare(b, "fr"));
   const card = (r) => {
     const text = [r.title, r.meta.cuisine, folder(r), ...r.tags, ...r.diet, ...r.ingredients.map((i) => i.name)];
     return `<li data-search="${esc(text.filter(Boolean).join(" "))}" data-minutes="${r.minutes ?? ""}" data-diet="${esc(JSON.stringify(r.diet))}"><a href="${esc(encodeURI(r.path))}">${image(r, "", "", ' loading="lazy"')}${esc(r.title)}</a></li>`;
