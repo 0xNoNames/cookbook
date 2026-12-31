@@ -68,6 +68,15 @@ test("drops accents from the page path only", (t) => {
   assert.deepEqual([path, folder], ["gouter/crepe.html", "goûter"]);
 });
 
+test("puts each sentence of a step on its own line", (t) => {
+  const dir = mkdtempSync(join(tmpdir(), "cookbook-"));
+  t.after(() => rmSync(dir, { recursive: true }));
+  writeFileSync(join(dir, "a.cook"), "Cuire 1.5 h avec le @sel{}. @Ail{} haché, ajouter. Servir.\n\nManger.\n");
+  const html = recipePage(readRecipe(dir, "a.cook"));
+  assert.ok(html.includes('<li><span class="substep">Cuire 1.5 h avec le <b class="ingredient">sel</b>.</span> <span class="substep"><b class="ingredient">Ail</b> haché, ajouter.</span> <span class="substep">Servir.</span></li>'));
+  assert.ok(html.includes("<li>Manger.</li>"));
+});
+
 test("suggests each term once", () => {
   const recipe = (title, cuisine, tags, ...names) =>
     ({ title, meta: { cuisine }, tags, diet: [], ingredients: names.map((name) => ({ name })) });

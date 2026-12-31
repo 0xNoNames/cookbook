@@ -194,12 +194,28 @@ function stepItem(recipe, item) {
   throw new Error(`${recipe.path}: unsupported step item "${item.type}"`);
 }
 
+// One line per sentence.
+// shortcut: an abbreviation followed by a capital ("env. Dix") also splits, reword the recipe if it happens.
+function stepLines(recipe, items) {
+  const lines = [""];
+  for (const item of items) {
+    const [first, ...rest] = item.type === "text"
+      ? item.value.split(/(?<=[.!?])\s+(?=\p{Lu}|$)/u).map(esc)
+      : [stepItem(recipe, item)];
+    lines[lines.length - 1] += first;
+    lines.push(...rest);
+  }
+  const filled = lines.filter(Boolean);
+  // Spans, not a nested list: cooking mode takes every li in .steps as a step.
+  return filled.length > 1 ? filled.map((line) => `<span class="substep">${line}</span>`).join(" ") : filled.join("");
+}
+
 function section(recipe, { name, content }) {
   let html = name ? `<section><h3>${esc(name)}</h3>` : "<section>";
   for (const { type, value } of content) {
     html += type === "text"
       ? `<p class="note">${esc(value)}</p>`
-      : `<ol class="steps" start="${value.number}"><li>${value.items.map((i) => stepItem(recipe, i)).join("")}</li></ol>`;
+      : `<ol class="steps" start="${value.number}"><li>${stepLines(recipe, value.items)}</li></ol>`;
   }
   return `${html}</section>`;
 }
