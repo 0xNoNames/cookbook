@@ -256,9 +256,10 @@ export function suggestions(recipes) {
 
 function indexPage(recipes) {
   const folder = (r) => dirname(r.path).replace(/^\.$/, "");
-  // Drinks go after the food, and recipes without a folder go last.
+  // Breakfast then drinks go after the other folders, and recipes without a folder go last.
+  const last = ["petit-déjeuner", "boissons"];
   const groups = Object.entries(Object.groupBy(recipes, folder))
-    .sort(([a], [b]) => !a - !b || (a === "boissons") - (b === "boissons") || a.localeCompare(b, "fr"));
+    .sort(([a], [b]) => !a - !b || last.indexOf(a) - last.indexOf(b) || a.localeCompare(b, "fr"));
   const card = (r) => {
     const text = [r.title, r.meta.cuisine, folder(r), ...r.tags, ...r.diet, ...r.ingredients.map((i) => i.name)];
     return `<li data-search="${esc(text.filter(Boolean).join(" "))}" data-minutes="${r.minutes ?? ""}" data-diet="${esc(JSON.stringify(r.diet))}"><a href="${esc(encodeURI(r.path))}">${image(r, "", "", ' loading="lazy"')}${esc(r.title)}</a></li>`;
