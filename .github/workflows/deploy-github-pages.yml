@@ -1,0 +1,37 @@
+name: Publish recipes
+
+on:
+  push:
+    branches: [main]
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      # v6.0.3+ needed: this is a SHA-256 git repository
+      - uses: actions/checkout@v7
+        with:
+          lfs: true
+
+      - uses: cachix/install-nix-action@v31
+
+      # path:. because Nix's git fetcher rejects SHA-256 repositories
+      - name: Build site
+        run: nix develop path:. -c cook build web _site --base-path recettes --base-url /cookbook/ --lang fr-FR --repo-url "https://github.com/${{ github.repository }}"
+
+      - uses: actions/upload-pages-artifact@v5
+        with:
+          path: _site
+
+      # Pages artifact, not a gh-pages push: that action pushes from a SHA-1 repo
+      - name: Deploy to GitHub Pages
+        id: deployment
+        uses: actions/deploy-pages@v5
