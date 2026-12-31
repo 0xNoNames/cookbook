@@ -35,9 +35,13 @@ button:disabled { opacity: .35; cursor: default; }
 .selected { color: var(--muted); background: var(--line); }
 input[type="number"] { width: 4.5rem; }
 input[type="checkbox"] { width: 1.1rem; height: 1.1rem; flex: none; accent-color: var(--text); }
+.search { position: relative; margin-bottom: .75rem; }
 #search { width: 100%; }
+#suggestions { position: absolute; z-index: 1; inset: calc(100% + .25rem) 0 auto; max-height: 16rem; overflow-y: auto; border: 1px solid var(--line); border-radius: .25rem; background: var(--bg); }
+#suggestions li { padding: .4rem .8rem; cursor: pointer; }
+#suggestions li:hover, #suggestions [aria-selected="true"] { background: var(--line); }
 select { background: var(--bg); }
-#search, #chosen, article > p { max-width: 42rem; }
+.search, #chosen, article > p { max-width: 42rem; }
 #cook, #next { background: var(--text); color: var(--bg); border-color: var(--text); }
 
 .cards { display: grid; grid-template-columns: repeat(auto-fill, minmax(14rem, 1fr)); gap: 2rem 1.5rem; }

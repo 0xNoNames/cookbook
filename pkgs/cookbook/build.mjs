@@ -242,6 +242,11 @@ ${/^https?:/.test(meta.source) ? `<p><a href="${esc(meta.source)}">Recette d'ori
     `<script type="application/ld+json">${json(structuredData(recipe))}</script>\n`);
 }
 
+export function suggestions(recipes) {
+  const terms = recipes.flatMap((r) => [r.meta.cuisine ?? [], r.tags, r.diet, r.ingredients.map((i) => i.name)].flat());
+  return [...new Set([...recipes.map((r) => r.title), ...terms.map((term) => term.toLowerCase())])];
+}
+
 function indexPage(recipes) {
   const folder = (r) => dirname(r.path).replace(/^\.$/, "");
   const groups = Object.groupBy(recipes, folder);
@@ -260,8 +265,11 @@ function indexPage(recipes) {
     ? [[15, "15 min max"], [30, "30 min max"], [45, "45 min max"], [60, "1 h max"]]
     : [];
   return page("Recettes", "", `<h1>Recettes</h1>
+<div class="search">
+<input id="search" type="search" role="combobox" aria-autocomplete="list" aria-controls="suggestions" aria-expanded="false" autocomplete="off" placeholder="Rechercher une recette ou un ingrédient" aria-label="Rechercher une recette ou un ingrédient">
+<ul id="suggestions" role="listbox" aria-label="Suggestions" hidden>${suggestions(recipes).map((s, i) => `<li id="suggestion-${i}" role="option" aria-selected="false">${esc(s)}</li>`).join("")}</ul>
+</div>
 <div class="controls">
-<input id="search" type="search" placeholder="Rechercher une recette ou un ingrédient" aria-label="Rechercher une recette ou un ingrédient">
 <label>Trier par <select id="sort"><option value="folder">Catégorie</option><option value="cuisine">Cuisine</option></select></label>
 ${filter("minutes", "Temps total", times)}
 ${filter("tags", "Tag", values("tags"))}

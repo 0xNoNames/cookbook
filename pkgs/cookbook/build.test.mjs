@@ -3,7 +3,8 @@ import { mkdtempSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { test } from "node:test";
-import { readRecipe, recipePage, toMinutes } from "./build.mjs";
+import { readRecipe, recipePage, suggestions, toMinutes } from "./build.mjs";
+import { matches } from "./static/match.js";
 import { formatAll, merge } from "./static/quantity.js";
 
 test("parses, merges and scales a recipe", (t) => {
@@ -53,6 +54,21 @@ Add @Farine{0.2%kg}, @sel{un peu} and @beurre{1}.
   assert.ok(data.recipeIngredient.includes("800 g farine"));
   assert.equal(data.recipeInstructions[1].name, "Finish");
   assert.equal(data.recipeInstructions[1].text, "Add Farine, sel and beurre.");
+});
+
+test("suggests each term once", () => {
+  const recipe = (title, cuisine, tags, ...names) =>
+    ({ title, meta: { cuisine }, tags, diet: [], ingredients: names.map((name) => ({ name })) });
+  assert.deepEqual(
+    suggestions([recipe("Velouté", "Française", ["soupe"], "Sel", "ail"), recipe("Ramen", undefined, ["soupe"], "sel")]),
+    ["Velouté", "Ramen", "française", "soupe", "sel", "ail"],
+  );
+});
+
+test("matches without case, accents or word order", () => {
+  assert.ok(matches("crème fraîche", "FRAI creme "));
+  assert.ok(matches("œufs", "oeu"));
+  assert.ok(!matches("crème fraîche", "creme soja"));
 });
 
 test("reads durations", () => {
