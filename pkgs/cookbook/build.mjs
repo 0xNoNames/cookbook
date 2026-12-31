@@ -212,7 +212,9 @@ export function recipePage(recipe) {
     ["Cuisson", meta["cook time"] && esc(meta["cook time"])],
     ["Cuisine", meta.cuisine && `<a href="${root}index.html?q=${esc(encodeURIComponent(meta.cuisine))}">${esc(meta.cuisine)}</a>`],
   ].filter(([, html]) => html);
-  const cookware = [...new Set(recipe.cookware.map((c) => c.name))];
+  // Amounts are listed, not summed: an oven used at 160 °C then 200 °C is not at 360 °C.
+  const cookware = Object.entries(Object.groupBy(recipe.cookware, (c) => c.name)).map(([name, uses]) =>
+    [name, [...new Set(uses.map((c) => formatAll(parseQuantity(c.quantity))).filter(Boolean))].join(", ")]);
   return page(title, root, `<article data-path="${esc(path)}" data-base="${base}">
 <h1>${esc(title)}</h1>
 ${image(recipe, root, title)}
@@ -228,7 +230,7 @@ ${meta.description ? `<p>${esc(meta.description)}</p>` : ""}
 <h2>Ingrédients</h2>
 <ul class="ingredients">${merge(recipe.ingredients).map((i) =>
     `<li data-name="${esc(i.name.toLowerCase())}"><span>${esc(i.name)}${i.note ? ` <small>${esc(i.note)}</small>` : ""}</span>${i.quantities.length ? ` ${quantitySpan(i.quantities)}` : ""}</li>`).join("\n")}</ul>
-${cookware.length ? `<h2>Ustensiles</h2>\n<ul class="cookware">${cookware.map((name) => `<li>${esc(name)}</li>`).join("\n")}</ul>` : ""}
+${cookware.length ? `<h2>Ustensiles</h2>\n<ul class="cookware">${cookware.map(([name, amounts]) => `<li><span>${esc(name)}</span>${amounts ? ` <span>${esc(amounts)}</span>` : ""}</li>`).join("\n")}</ul>` : ""}
 </aside>
 <div>
 <h2>Préparation</h2>
