@@ -7,7 +7,7 @@ import { formatAll, merge } from "./static/quantity.js";
 
 // Link previews and structured data need absolute URLs.
 const SITE_URL = "https://cook.nonames.dev/";
-const BASE_UNITS = { kg: ["g", 1000], cl: ["ml", 10], dl: ["ml", 100], l: ["ml", 1000] };
+const BASE_UNITS = { kg: ["g", 1000], cl: ["ml", 10], dl: ["ml", 100], l: ["ml", 1000], degres: ["°C", 1], degrés: ["°C", 1] };
 
 const esc = (s) =>
   String(s).replace(/[&<>"']/g, (c) => `&#${c.charCodeAt(0)};`);
@@ -133,10 +133,14 @@ const social = ({ title, description, path, type, image }) =>
     .join("") +
   (image ? '<meta name="twitter:card" content="summary_large_image">\n' : "");
 
+// " (160 °C)". Not scaled with the servings.
+const cookwareAmount = ({ quantity }) =>
+  quantity ? ` (${formatAll(parseQuantity(quantity))})` : "";
+
 function stepText(recipe, { type, value, index }) {
   if (type === "text") return value;
   if (type === "ingredient") return recipe.ingredients[index].name;
-  if (type === "cookware") return recipe.cookware[index].name;
+  if (type === "cookware") return recipe.cookware[index].name + cookwareAmount(recipe.cookware[index]);
   const { name, quantity } = recipe.timers[index];
   return formatAll(parseQuantity(quantity)) || name;
 }
@@ -174,7 +178,10 @@ function stepItem(recipe, item) {
     const { name, quantities } = recipe.ingredients[item.index];
     return `<b class="ingredient">${esc(name)}</b>${quantities.length ? ` (${quantitySpan(quantities)})` : ""}`;
   }
-  if (item.type === "cookware") return `<b class="cookware">${esc(recipe.cookware[item.index].name)}</b>`;
+  if (item.type === "cookware") {
+    const cookware = recipe.cookware[item.index];
+    return `<b class="cookware">${esc(cookware.name)}</b>${esc(cookwareAmount(cookware))}`;
+  }
   if (item.type === "timer") {
     const { name, quantity } = recipe.timers[item.index];
     const quantities = parseQuantity(quantity);

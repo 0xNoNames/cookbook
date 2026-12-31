@@ -24,6 +24,8 @@ diet: végétarien
 Faire suer l'@ail{2%gousses}(haché) dans une #poêle{} pendant ~{5%min}.
 ```
 
+Write oven temperatures as `#four{160%degres}`, shown as "four (160 °C)".
+
 All metadata is optional. `image` is a URL or a path relative to `recettes/`. Images in `recettes/images/` are stored with Git LFS, so run `git lfs pull` after cloning.
 
 ## Develop
