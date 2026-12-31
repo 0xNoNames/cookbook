@@ -1,5 +1,5 @@
 import assert from "node:assert/strict";
-import { mkdtempSync, rmSync, writeFileSync } from "node:fs";
+import { mkdirSync, mkdtempSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { test } from "node:test";
@@ -56,6 +56,15 @@ Add @Farine{0.2%kg}, @sel{un peu} and @beurre{1}. Bake in the #four{160%degres} 
   assert.ok(data.recipeIngredient.includes("800 g farine"));
   assert.equal(data.recipeInstructions[1].name, "Finish");
   assert.equal(data.recipeInstructions[1].text, "Add Farine, sel and beurre. Bake in the four (160 °C) on a plaque.");
+});
+
+test("drops accents from the page path only", (t) => {
+  const dir = mkdtempSync(join(tmpdir(), "cookbook-"));
+  t.after(() => rmSync(dir, { recursive: true }));
+  mkdirSync(join(dir, "goûter"));
+  writeFileSync(join(dir, "goûter", "crêpe.cook"), "Servir.\n");
+  const { path, folder } = readRecipe(dir, join("goûter", "crêpe.cook"));
+  assert.deepEqual([path, folder], ["gouter/crepe.html", "goûter"]);
 });
 
 test("suggests each term once", () => {

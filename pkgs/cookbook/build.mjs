@@ -72,7 +72,9 @@ export function readRecipe(root, file) {
     ...recipe,
     meta,
     title: meta.title ?? basename(file, ".cook"),
-    path: file.replace(/\.cook$/, ".html").split(sep).join("/"),
+    folder: dirname(file).replace(/^\.$/, ""),
+    // No accents: live-server does not decode URLs.
+    path: file.normalize("NFD").replace(/\p{M}/gu, "").replace(/\.cook$/, ".html").split(sep).join("/"),
     base: servings > 0 ? servings : 1,
     label: servings > 0 ? "Portions" : "Multiplier par",
     prep,
@@ -255,13 +257,12 @@ export function suggestions(recipes) {
 }
 
 function indexPage(recipes) {
-  const folder = (r) => dirname(r.path).replace(/^\.$/, "");
   // Breakfast then drinks go after the other folders, and recipes without a folder go last.
   const last = ["petit-déjeuner", "boissons"];
-  const groups = Object.entries(Object.groupBy(recipes, folder))
+  const groups = Object.entries(Object.groupBy(recipes, (r) => r.folder))
     .sort(([a], [b]) => !a - !b || last.indexOf(a) - last.indexOf(b) || a.localeCompare(b, "fr"));
   const card = (r) => {
-    const text = [r.title, r.meta.cuisine, folder(r), ...r.tags, ...r.diet, ...r.ingredients.map((i) => i.name)];
+    const text = [r.title, r.meta.cuisine, r.folder, ...r.tags, ...r.diet, ...r.ingredients.map((i) => i.name)];
     return `<li data-search="${esc(text.filter(Boolean).join(" "))}" data-minutes="${r.minutes ?? ""}" data-diet="${esc(JSON.stringify(r.diet))}"><a href="${esc(encodeURI(r.path))}">${image(r, "", "", ' loading="lazy"')}${esc(r.title)}</a></li>`;
   };
   // A filter no recipe can match is left out.
