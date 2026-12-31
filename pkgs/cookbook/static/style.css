@@ -90,7 +90,7 @@ b { font-weight: 600; }
 #cooking footer button { padding: .8rem 1.5rem; }
 #progress { color: var(--muted); }
 #cooking-body { flex: 1; min-height: 0; width: 100%; max-width: 64rem; margin: 2rem auto; display: flex; flex-direction: column; gap: 1.5rem; }
-#step { flex: 1; overflow-y: auto; font-size: clamp(1.35rem, 4vw, 2rem); line-height: 1.5; }
+#step { flex: 1; overflow-y: auto; font-size: clamp(1.35rem, 4vw, 2rem); line-height: 1.5; text-align: justify; }
 #step-ingredients { max-height: 45%; overflow-y: auto; display: flex; flex-direction: column; }
 #step-ingredients li { flex: none; }
 #step-ingredients .used { order: -1; margin-bottom: .4rem; padding: .6rem .8rem; border: 0; border-radius: .25rem; background: color-mix(in srgb, var(--ingredient) 14%, var(--bg)); font-size: 1.15rem; font-weight: 600; }
